@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
@@ -36,7 +38,8 @@ export const buttonVariants = cva(
         success:
           "bg-green-600 text-white hover:bg-green-700 shadow-sm",
 
-        link: "bg-transparent text-blue-600 underline-offset-4 hover:underline p-0 h-auto",
+        link:
+          "bg-transparent text-blue-600 underline-offset-4 hover:underline p-0 h-auto",
       },
 
       size: {
@@ -63,34 +66,38 @@ export const buttonVariants = cva(
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
+  asChild?: boolean;
   loading?: boolean;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
 }
 
-const Spinner = () => (
-  <svg
-    className="h-4 w-4 animate-spin"
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    aria-hidden="true"
-  >
-    <circle
-      className="opacity-25"
-      cx="12"
-      cy="12"
-      r="10"
-      stroke="currentColor"
-      strokeWidth="4"
-    />
-    <path
-      className="opacity-75"
-      fill="currentColor"
-      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-    />
-  </svg>
-);
+function Spinner() {
+  return (
+    <svg
+      className="h-4 w-4 animate-spin"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="10"
+        stroke="currentColor"
+        strokeWidth="4"
+        className="opacity-25"
+      />
+
+      <path
+        fill="currentColor"
+        className="opacity-75"
+        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+      />
+    </svg>
+  );
+}
 
 const Button = React.memo(
   React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -100,6 +107,7 @@ const Button = React.memo(
         variant,
         size,
         fullWidth,
+        asChild = false,
         loading = false,
         disabled,
         leftIcon,
@@ -110,14 +118,15 @@ const Button = React.memo(
       },
       ref
     ) => {
-      const isDisabled =
-        disabled || loading;
+      const Comp = asChild ? Slot : "button";
+
+      const isDisabled = disabled || loading;
 
       return (
-        <button
+        <Comp
           ref={ref}
-          type={type}
-          disabled={isDisabled}
+          type={!asChild ? type : undefined}
+          disabled={!asChild ? isDisabled : undefined}
           aria-disabled={isDisabled}
           aria-busy={loading}
           className={cn(
@@ -143,9 +152,7 @@ const Button = React.memo(
             )
           )}
 
-          {children && (
-            <span>{children}</span>
-          )}
+          {children}
 
           {!loading && rightIcon && (
             <span
@@ -155,7 +162,7 @@ const Button = React.memo(
               {rightIcon}
             </span>
           )}
-        </button>
+        </Comp>
       );
     }
   )
@@ -164,5 +171,5 @@ const Button = React.memo(
 Button.displayName = "Button";
 
 export { Button };
-
 export default Button;
+
